@@ -10,3 +10,79 @@ We will use a program called HybPiper, which is widely used in plant phylogeneti
 The input are pruned and paired fastq files. The end result is a set of fasta files, one for each reference locus, containing all sequences retrieved for each taxon for that specific locus. These multifasta can then be aligned and used as a phylogenetic matrix, either individually or concatenated.
 The program automatically identifies loci that present putative paralogous copies (multiple contigs with slightly different sequences corresponding to the same locus). In addition to identifying these loci, the program chooses the contig with the greatest similarity to the original sequence as the possible orthologous copy. Thus, the final matrices may contain non-orthologous sequences, which can bring noise to the phylogenetic analysis. This version of program does not present alternative ways for removing possible paralogous loci, however this can be done with the use of custom scripts.
 Another feature of the program is the possibility to re-include possible flanking regions removed during assembly. This can increase the number of informative characters, but can also increase the amount of missing data, as the retrieval of non-target regions is uneven.
+
+### Installing programs
+The first step to use the pipeline is to install all the programs that will be used (called dependencies). In addition to installing the programs, we need to place files and scripts related to them in a place the computer can easily access. On most systems, these files are located in the /usr/bin or /usr/local folders.
+We will use several commands to install the programs. The first step is to install Miniconda. This program is a wrapper built in python. This wrapper allows users to create packages to install specific programs that are automatically installed in the appropriate locations. First we go to our “programs” folder, then we use `wget` to download the installation files from Miniconda's webpage, then we execute the installation script, calling it with the `bash` command:
+```
+cd programs
+wget https://repo.anaconda.com/miniconda/Miniconda2-latest-Linux-x86_64.sh
+bash Miniconda2-latest-Linux-x86.sh
+```
+
+You'll need to close your terminal windows and open it again so conda can initialize. Now we will use conda to install biophyton and GNU Parallel. You'll need to write "yes" when prompted to continue the install.
+```
+conda install -c conda-forge biopython
+conda install -c conda-forge parallel
+parallel --citation
+will cite
+```
+Now we'll install some programs without conda. BWA is a program used to run reference assembly. We use the `git clone` command to copy files deposited in GitHub repository. `sudo` is used to identify you as a root user of the computer, who has permission to make changes to system folders. On a physical Linux system, you will need to enter your password to run this command. `make` is a command used to compile programs written in the C language.
+```
+git clone https://github.com/lh3/bwa.git
+cd bwa 
+make
+sudo cp ./* /usr/bin
+cd ..
+```
+Samtools is a set of tools used in reference assemblies. It can be used to convert files, calculate coverage, etc.
+```
+wget https://github.com/samtools/samtools/releases/download/1.12/samtools-1.12.tar.bz2
+tar -xjf samtools-1.12.tar.bz2
+cd samtools-1.12
+./configure
+make
+make install
+sudo cp -r ./* /usr/bin
+cd ..
+```
+BLAST Command Line tools is a local, offline version of NCBI's BLAST, which can be used to create local databases.
+```
+wget https://ftp.ncbi.nlm.nih.gov/blast/executables/blast+/LATEST/ncbi-blast-2.11.0+-x64-linux.tar.gz
+tar -zxvf ncbi-blast-2.11.0+-x64-linux.tar.gz
+cd ncbi-blast-2.11.0+/bin
+sudo cp ./* /usr/bin
+cd ..
+```
+Spades is used to run de novo assemblies. It is designed for small genomes with little repetition, which makes it a good program for target captures, where the individual loci are usually short. `tar` is a command used to create sets of compressed files and also to decompress them, which is what we are doing here. The Spades files need to be in the /usr/local/bin folder, and the contents of the “/share/spades/” folder must be placed in the “/usr/local/share” folder.
+```
+wget http://cab.spbu.ru/files/release3.15.2/SPAdes-3.15.2-Linux.tar.gz
+tar -xzf SPAdes-3.15.2-Linux.tar.gz
+cd SPAdes-3.15.2-Linux/bin
+sudo cp ./* /usr/local/bin
+cd ..
+sudo cp -r ./share/spades /usr/local/share
+cd ..
+```
+Exonerate is used to extract exons assembled by BWA and Spades.
+```
+wget http://ftp.ebi.ac.uk/pub/software/vertebrategenomics/exonerate/exonerate-2.2.0-x86_64.tar.gz
+tar -zxvf exonerate-2.2.0-x86_64.tar.gz
+cd /exonerate-2.2.0-x86_64/bin
+sudo cp -r ./* /usr/bin
+cd ..
+```
+And finally, let's download HybPiper. Because HybPiper is a set of scripts, we don't need to compile anything, but we can run a check to see if all dependencies are ok.
+```
+git clone https://github.com/mossmatters/HybPiper.git
+cd HybPiper
+python reads_first.py --check-depend
+cd..
+```
+
+
+ 
+
+
+
+
