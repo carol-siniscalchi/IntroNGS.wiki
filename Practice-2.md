@@ -81,13 +81,14 @@ cd..
 ```
 
 ### Running HybPiper
-Let's create a folder for our assemblies, then place our compressed folder containing the fastqs into it and unzip it.
+Let's download our fastq files, create a folder for our assemblies, then place our compressed folder containing the fastqs into it and unzip it.
 
 ```
+wget https://www.dropbox.com/s/9iqr09lj6atlqq7/pratica19.05.zip
 mkdir assembly
-mv ./practice19.05.zip ./assembly
+mv ./pratica19.05.zip ./assembly
 cd assembly
-unzip practice19.05.zip
+unzip pratica19.05.zip
 ```
 We now have 5 pairs of fastq files that have already been trimmed and paired using Trimmomatic (note the PE [paired end] suffix on each file). The last file contains the reference sequences. Let's look at this file:
 ```
